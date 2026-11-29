@@ -1,11 +1,16 @@
 # 直播哨兵 · LiveSentinel
 
 <p align="center">
-  <b>Windows 上跑得起来的抖音直播监控与自动录制工具</b><br>
-  开播即录 · 下播即停 · 断流自愈 · 风控兜底 · 零第三方依赖
+  <b>Windows 上跑得起来的直播监控与自动录制工具</b><br>
+  开播即录 · 下播即停 · 断流自愈 · 风控兜底 · 零第三方依赖<br>
+  <sub>当前适配：抖音直播（LiveSentinel for Douyin Live）</sub>
 </p>
 
+![控制台截图](docs/screenshot.png)
+
 把直播间地址丢进去，它负责在后台盯着：开播自动录制、下播自动收尾、断流自动重连，录完推一条消息告诉你文件在哪。全程网页控制台操作，浏览器一开就能管。
+
+> **English**: A Windows-native live-stream monitor & auto-recorder. Starts recording when the stream goes live, stops gracefully when it ends, reconnects on network failure. Web console, zero third-party dependencies (Python stdlib + FFmpeg only). Currently supports Douyin Live. See [使用说明](#快速开始) — the console UI is Chinese; a full English guide is planned (PRs welcome).
 
 ---
 

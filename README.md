@@ -1,9 +1,9 @@
-# 直播哨兵 · LiveSentinel
+# 直播狙击手 · LiveSniper
 
 <p align="center">
   <b>Windows 上跑得起来的直播监控与自动录制工具</b><br>
   开播即录 · 下播即停 · 断流自愈 · 风控兜底 · 零第三方依赖<br>
-  <sub>当前适配：抖音直播（LiveSentinel for Douyin Live）</sub>
+  <sub>当前适配：抖音直播（LiveSniper for Douyin Live）</sub>
 </p>
 
 ![控制台截图](docs/screenshot.png)
@@ -34,7 +34,7 @@
 
 ### 方式一：免安装 exe（推荐小白）
 
-1. 到 [Releases](https://github.com/xiaodu1238/LiveSentinel/releases/latest) 下载 **LiveSentinel.exe**（约 12 MB），放到任意可写目录
+1. 到 [Releases](https://github.com/xiaodu1238/LiveSniper/releases/latest) 下载 **LiveSniper.exe**（约 12 MB），放到任意可写目录
 2. 同目录放一个 `ffmpeg.exe`（[下载地址](https://www.gyan.dev/ffmpeg/builds/)，选 release essentials 里的 ffmpeg.exe）
 3. 双击 exe，浏览器自动打开控制台
 4. 设置 → 登录 → 扫码同步登录态（强烈建议，录制更稳定）
@@ -44,8 +44,8 @@
 前置条件：**Python 3.9+** 和 **FFmpeg**（放到程序目录或加入 PATH）。
 
 ```bash
-git clone https://github.com/你的用户名/LiveSentinel.git
-cd LiveSentinel
+git clone https://github.com/你的用户名/LiveSniper.git
+cd LiveSniper
 
 # Windows：双击 启动.bat（或 静默启动.vbs 无黑窗口）
 # 其他平台 / 手动：
@@ -58,11 +58,11 @@ python app.py --start
 
 ```bash
 pip install pyinstaller
-python -m PyInstaller --onefile --windowed --name LiveSentinel \
+python -m PyInstaller --onefile --windowed --name LiveSniper \
   --add-data "web;web" --noupx app.py
 ```
 
-产物在 `dist/LiveSentinel.exe`。exe 会在所在目录自动创建 `data/`（配置与日志）和 `recordings/`（录像），放到无写入权限的目录时数据自动改存 `%APPDATA%\LiveSentinel`。
+产物在 `dist/LiveSniper.exe`。exe 会在所在目录自动创建 `data/`（配置与日志）和 `recordings/`（录像），放到无写入权限的目录时数据自动改存 `%APPDATA%\LiveSniper`。
 
 可选依赖（仅 cookie 绕过用，缺失时该功能静默降级）：
 
@@ -252,7 +252,7 @@ ffmpeg -i input.ts -vn -c:a copy output.m4a                  # 只要音频（�
 ## 项目结构
 
 ```
-LiveSentinel/
+LiveSniper/
 ├── app.py           # 入口：命令行参数、HTTP 服务启动
 ├── server.py        # 网页控制台后端（标准库 http.server）
 ├── monitor.py       # 监控调度：轮询、去抖、错峰、重连策略
@@ -266,7 +266,7 @@ LiveSentinel/
 ├── gui.py           # 备用 tkinter 桌面界面（网页控制台的替代品）
 ├── config.py        # 配置管理（原子写入）
 ├── web/index.html   # 单文件网页控制台
-└── LiveSentinel.spec        # PyInstaller 打包配置
+└── LiveSniper.spec        # PyInstaller 打包配置
 ```
 
 新增平台：`douyin.py` 对外只暴露 `fetch_room()` 和 `pick_stream()` 两个函数，写一个同签名的模块即可接入，上层监控与录制逻辑不用改。

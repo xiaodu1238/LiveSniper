@@ -33,7 +33,7 @@ def _resolve_base_dir() -> str:
         if _writable(exe_dir):
             return exe_dir
         alt = os.path.join(os.environ.get("APPDATA")
-                           or os.path.expanduser("~"), "LiveSentinel")
+                           or os.path.expanduser("~"), "LiveSniper")
         os.makedirs(alt, exist_ok=True)
         return alt
     return os.path.dirname(os.path.abspath(__file__))

@@ -1,4 +1,4 @@
-"""直播哨兵 LiveSentinel —— 原生桌面界面（tkinter）。
+"""直播狙击手 LiveSniper —— 原生桌面界面（tkinter）。
 
 替换原来的网页控制台：双击 exe 直接弹出一个真正的桌面窗口，
 不再打开浏览器。录制内核仍复用 monitor / recorder / douyin。
@@ -46,7 +46,7 @@ class App:
         self._closing = False
 
         self.root = tk.Tk()
-        self.root.title("直播哨兵 LiveSentinel v%s" % config.VERSION)
+        self.root.title("直播狙击手 LiveSniper v%s" % config.VERSION)
         self.root.geometry("1000x660")
         self.root.minsize(820, 520)
 

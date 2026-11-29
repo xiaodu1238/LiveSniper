@@ -332,7 +332,7 @@ def _parse_windows(text):
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "LiveSentinel"
+    server_version = "LiveSniper"
     api = None
     token = ""
 

@@ -1,11 +1,11 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-title 直播哨兵 LiveSentinel
+title 直播狙击手 LiveSniper
 
 echo.
 echo   ==============================================
-echo      直播哨兵 LiveSentinel  -  抖音直播自动录制
+echo      直播狙击手 LiveSniper  -  抖音直播自动录制
 echo   ==============================================
 echo.
 

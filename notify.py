@@ -53,7 +53,7 @@ class Notifier:
     def test(self, channel: dict) -> tuple:
         """测试单个通道，返回 (是否成功, 提示)。"""
         try:
-            self._dispatch(channel, "LiveSentinel 测试通知",
+            self._dispatch(channel, "LiveSniper 测试通知",
                            "如果你看到这条消息，说明推送通道配置正确。")
             return True, "发送成功"
         except Exception as e:
@@ -88,7 +88,7 @@ class Notifier:
             key = ch.get("key") or ch.get("token") or ""
             self._post_json("%s/%s" % (base, key),
                             {"title": title, "body": body, "url": link,
-                             "group": "LiveSentinel"})
+                             "group": "LiveSniper"})
         elif kind == "dingtalk":
             url = ch["webhook"]
             secret = ch.get("secret")
@@ -122,7 +122,7 @@ class Notifier:
             self._post_json(url, {"title": title, "message": body, "priority": 5})
         elif kind == "webhook":
             payload = {"event": "", "title": title, "body": body, "url": link,
-                       "source": "LiveSentinel", "ts": int(time.time())}
+                       "source": "LiveSniper", "ts": int(time.time())}
             method = (ch.get("method") or "POST").upper()
             if method == "GET":
                 self._get(ch["url"])
@@ -162,7 +162,7 @@ class Notifier:
             return r.read()
 
     def _get(self, url: str):
-        req = urllib.request.Request(url, headers={"User-Agent": "LiveSentinel"})
+        req = urllib.request.Request(url, headers={"User-Agent": "LiveSniper"})
         with urllib.request.urlopen(req, timeout=15, context=self._ctx()) as r:
             return r.read()
 

@@ -1,4 +1,4 @@
-"""直播哨兵 LiveSentinel —— 抖音直播监控与自动录制
+"""直播狙击手 LiveSniper —— 抖音直播监控与自动录制
 
 用法：
     python app.py                  启动控制台并打开浏览器
@@ -39,7 +39,7 @@ def out(msg=""):
         pass
 
 
-def msgbox(text: str, title: str = "直播哨兵 LiveSentinel", error: bool = True):
+def msgbox(text: str, title: str = "直播狙击手 LiveSniper", error: bool = True):
     """系统对话框。无控制台运行时，用户否则看不到任何提示。"""
     try:
         import ctypes
@@ -49,7 +49,7 @@ def msgbox(text: str, title: str = "直播哨兵 LiveSentinel", error: bool = Tr
         out(text)
 
 
-def fatal(msg: str, title: str = "直播哨兵 LiveSentinel"):
+def fatal(msg: str, title: str = "直播狙击手 LiveSniper"):
     msgbox(msg, title, error=True)
 
 
@@ -158,11 +158,11 @@ def run(args) -> int:
 
     _port = args.port or 8765
     if not hold_instance_lock():
-        out("直播哨兵已在运行（单实例锁被占用）： http://127.0.0.1:%d/" % _port)
+        out("直播狙击手已在运行（单实例锁被占用）： http://127.0.0.1:%d/" % _port)
         out("（无需重复启动；若要重启，请先在控制台点「退出程序」）")
         return 0
     if already_running(_port):
-        out("直播哨兵已在运行： http://127.0.0.1:%d/" % _port)
+        out("直播狙击手已在运行： http://127.0.0.1:%d/" % _port)
         out("（无需重复启动；若要重启，请先在控制台点「退出程序」）")
         return 0
 
@@ -236,7 +236,7 @@ def run(args) -> int:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="直播哨兵 LiveSentinel")
+    parser = argparse.ArgumentParser(description="直播狙击手 LiveSniper")
     parser.add_argument("--start", action="store_true", help="启动后立即开始监控")
     parser.add_argument("--no-browser", action="store_true", help="不自动打开浏览器")
     parser.add_argument("--port", type=int, default=0, help="控制台端口")

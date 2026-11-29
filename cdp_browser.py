@@ -330,7 +330,7 @@ def _login_profile_dir() -> str:
     """登录专用持久化 profile 目录：登录一次后保留，后续探测/录制复用。
     这样浏览器本身带着登录态（不单靠 cookie 字符串传递），成功率更高。"""
     base = os.environ.get("LOCALAPPDATA") or os.path.expanduser("~")
-    d = os.path.join(base, "LiveSentinel", "browser_profile")
+    d = os.path.join(base, "LiveSniper", "browser_profile")
     try:
         os.makedirs(d, exist_ok=True)
     except Exception:

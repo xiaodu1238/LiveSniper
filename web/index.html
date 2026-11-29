@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>直播哨兵 · LiveSentinel</title>
+<title>直播狙击手 · LiveSniper</title>
 <style>
   :root{
     --bg:#FFFFFF; --page:#F6F7F9; --text:#1F2328; --muted:#5B6570; --faint:#8B949E;
@@ -115,7 +115,7 @@
 <div class="wrap">
 
 <header>
-  <div class="logo"><i id="dot"></i>直播哨兵 <span class="faint" style="font-weight:400">LiveSentinel</span> <span class="tag" id="ver" style="font-weight:400">…</span></div>
+  <div class="logo"><i id="dot"></i>直播狙击手 <span class="faint" style="font-weight:400">LiveSniper</span> <span class="tag" id="ver" style="font-weight:400">…</span></div>
   <button id="btnStart" class="primary">启动监控</button>
   <button id="btnPause" style="display:none">暂停轮询</button>
   <button id="btnCheckAll">全部探测</button>
@@ -601,13 +601,13 @@ $('btnAddCh').onclick = async function(){
 };
 $('btnLogRefresh').onclick = function(){ loadLogs(); };
 $('btnQuit').onclick = async function(){
-  if (!confirm('确定要退出直播哨兵吗？\n正在进行的录制会先停止并保存。')) return;
+  if (!confirm('确定要退出直播狙击手吗？\n正在进行的录制会先停止并保存。')) return;
   try { await post('/api/quit', {}); } catch(e){}
   clearInterval(window._t1); clearInterval(window._t2);
   document.body.innerHTML =
     '<div style="display:flex;align-items:center;justify-content:center;height:100vh;'+
     'font-family:inherit;color:#5B6570;font-size:15px;flex-direction:column;gap:10px">'+
-    '<div style="font-size:17px;color:#1F2328;font-weight:500">直播哨兵已退出</div>'+
+    '<div style="font-size:17px;color:#1F2328;font-weight:500">直播狙击手已退出</div>'+
     '<div>正在进行的录制已保存，可以关闭此页面了。</div></div>';
 };
 

@@ -32,7 +32,14 @@
 
 ## 快速开始
 
-### 从源码运行（推荐）
+### 方式一：免安装 exe（推荐小白）
+
+1. 到 [Releases](https://github.com/xiaodu1238/LiveSentinel/releases/latest) 下载 **LiveSentinel.exe**（约 12 MB），放到任意可写目录
+2. 同目录放一个 `ffmpeg.exe`（[下载地址](https://www.gyan.dev/ffmpeg/builds/)，选 release essentials 里的 ffmpeg.exe）
+3. 双击 exe，浏览器自动打开控制台
+4. 设置 → 登录 → 扫码同步登录态（强烈建议，录制更稳定）
+
+### 方式二：从源码运行
 
 前置条件：**Python 3.9+** 和 **FFmpeg**（放到程序目录或加入 PATH）。
 

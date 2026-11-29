@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>直播哨兵 · LiveSentinel</title>
+<style>
+  :root{
+    --bg:#FFFFFF; --page:#F6F7F9; --text:#1F2328; --muted:#5B6570; --faint:#8B949E;
+    --border:#E4E7EB; --accent:#185FA5; --accent-bg:#E6F1FB;
+    --red:#E24B4A; --amber:#EF9F27; --green:#1D9E75; --gray:#B4B2A9;
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--page);color:var(--text);font-size:14px;line-height:1.6;
+       font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 22px 60px}
+
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+         background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);
+         padding:14px 18px;margin-bottom:16px}
+  .logo{font-size:16px;font-weight:600;letter-spacing:-.2px;margin-right:auto;display:flex;
+        align-items:center;gap:9px}
+  .logo i{width:9px;height:9px;border-radius:50%;background:var(--gray);display:block}
+  .logo i.on{background:var(--green);box-shadow:0 0 0 3px rgba(29,158,117,.15)}
+  .logo i.pause{background:var(--amber)}
+
+  button{border:1px solid #D0D7DE;background:#fff;border-radius:8px;padding:7px 14px;
+         font-size:13px;cursor:pointer;color:var(--text);font-family:inherit;white-space:nowrap}
+  button:hover{background:#F6F7F9;border-color:#B9C0C8}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.primary:hover{background:#14508C}
+  button.danger{color:#A32D2D;border-color:#F0C4C4}
+  button.danger:hover{background:#FDF3F3}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.sm{padding:4px 10px;font-size:12px;border-radius:6px}
+
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;
+         margin-bottom:16px}
+  .stat{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);
+        padding:13px 16px}
+  .stat .k{font-size:12px;color:var(--muted);margin-bottom:3px}
+  .stat .v{font-size:21px;font-weight:600;letter-spacing:-.3px}
+  .stat .v small{font-size:12px;font-weight:400;color:var(--faint);margin-left:2px}
+
+  .card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);
+        padding:16px 18px;margin-bottom:16px}
+  .card h2{font-size:14px;font-weight:600;margin:0 0 14px;display:flex;align-items:center;
+           gap:10px}
+  .card h2 .sp{margin-left:auto;font-weight:400;font-size:12px;color:var(--muted);
+               display:flex;gap:8px;align-items:center}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:8px 10px;font-size:12px;color:var(--muted);font-weight:500;
+     border-bottom:1px solid var(--border);white-space:nowrap}
+  td{padding:10px;border-bottom:1px solid #F0F2F4;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:#FAFBFC}
+
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gray);
+       margin-right:6px;flex:none}
+  .dot.rec{background:var(--red);animation:pulse 1.4s infinite}
+  .dot.live{background:var(--amber)}
+  .dot.wait{background:#85B7EB}
+  .dot.err{background:#A32D2D}
+  .dot.off{background:#D3D1C7}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;
+       background:#F1F3F5;color:var(--muted);border:1px solid var(--border)}
+  .tag.blue{background:var(--accent-bg);color:var(--accent);border-color:#B5D4F4}
+  .muted{color:var(--muted)}
+  .faint{color:var(--faint);font-size:12px}
+  .mono{font-family:"Cascadia Code",Consolas,monospace;font-size:12px}
+
+  input,select,textarea{border:1px solid #D0D7DE;border-radius:8px;padding:7px 11px;
+    font-size:13px;font-family:inherit;color:var(--text);background:#fff;width:100%}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(24,95,165,.1)}
+  .row{display:grid;gap:10px;margin-bottom:10px}
+  .r2{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+  .r4{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  .days{display:flex;gap:6px;flex-wrap:wrap}
+  .days label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text);
+    border:1px solid var(--border);border-radius:6px;padding:4px 9px;cursor:pointer;
+    margin:0;background:#fff}
+  .days input{width:auto;margin:0}
+
+  .logs{background:#FAFBFC;border:1px solid var(--border);border-radius:8px;padding:11px 13px;
+    max-height:260px;overflow:auto;font-family:"Cascadia Code",Consolas,monospace;
+    font-size:12px;line-height:1.7;white-space:pre-wrap;word-break:break-all}
+  .logs .w{color:#854F0B}
+  .logs .e{color:#A32D2D}
+  .logs .d{color:var(--faint)}
+
+  .ch{border:1px solid var(--border);border-radius:8px;padding:11px 13px;margin-bottom:9px}
+  .ch .hd{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+  .ch .hd b{font-size:13px;font-weight:600}
+
+  .empty{text-align:center;color:var(--faint);padding:26px 10px;font-size:13px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:26px;background:#1F2328;
+    color:#fff;padding:10px 20px;border-radius:9px;font-size:13px;opacity:0;
+    transition:opacity .25s,transform .25s;pointer-events:none;z-index:99;max-width:80vw}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+  details summary{cursor:pointer;font-size:13px;font-weight:600;padding:2px 0;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  details summary::before{content:"▸ ";color:var(--faint)}
+  details[open] summary::before{content:"▾ "}
+  .bar{height:4px;background:#EEF0F2;border-radius:99px;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;background:var(--red);border-radius:99px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo"><i id="dot"></i>直播哨兵 <span class="faint" style="font-weight:400">LiveSentinel</span> <span class="tag" id="ver" style="font-weight:400">…</span></div>
+  <button id="btnStart" class="primary">启动监控</button>
+  <button id="btnPause" style="display:none">暂停轮询</button>
+  <button id="btnCheckAll">全部探测</button>
+  <button id="btnRefresh">刷新</button>
+  <button id="btnQuit" class="danger">退出程序</button>
+</header>
+
+<div id="lsLogin" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 4px;padding:12px 14px;border-radius:10px;background:rgba(255,193,7,.10);border:1px solid rgba(255,193,7,.45)">
+  <span id="lsDot" style="width:9px;height:9px;border-radius:50%;background:#e0a800;display:inline-block"></span>
+  <span>抖音登录态：<b id="lsText">检查中…</b></span>
+  <span class="faint" style="font-weight:400">不登录会被抖音「验证码中间页」拦截，无法探测/录制</span>
+  <span style="flex:1"></span>
+  <button id="lsCapture" class="primary">弹窗一键登录（推荐）</button>
+  <button id="lsOpen">用我的浏览器登录</button>
+  <button id="lsSync">同步登录态</button>
+</div>
+<div style="font-size:12px;color:#8a8a8a;margin:0 0 10px 4px;line-height:1.7">
+  <b>推荐</b>：点「弹窗一键登录」→ 在弹出的浏览器里扫码 → 自动保存。<br>
+  <b>备用</b>：点「用我的浏览器登录」→ 扫码登录 → <b>完全关闭浏览器</b>（含后台）→ 点「同步登录态」。
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="k">监控房间</div><div class="v" id="sRooms">0</div></div>
+  <div class="stat"><div class="k">正在录制</div><div class="v" id="sActive">0<small>路</small></div></div>
+  <div class="stat"><div class="k">今日录制</div><div class="v" id="sToday">0<small>分钟</small></div></div>
+  <div class="stat"><div class="k">磁盘剩余</div><div class="v" id="sDisk">-</div></div>
+</div>
+
+<div class="card">
+  <h2>添加直播间<span class="sp"><span class="faint" id="addHint"></span></span></h2>
+  <div class="row r2">
+    <div>
+      <label>主播主页链接 / 直播间地址 / 房间号</label>
+      <input id="aInput" placeholder="粘贴主播主页分享链接，或直播间地址 / 抖音号 / 房间号">
+    </div>
+    <div>
+      <label>备注名（可留空，自动读取主播名）</label>
+      <input id="aName" placeholder="例如：某位主播">
+    </div>
+  </div>
+  <div class="row r4">
+    <div>
+      <label>清晰度</label>
+      <select id="aQuality">
+        <option value="">跟随全局设置</option>
+        <option value="FULL_HD1">原画</option>
+        <option value="HD1">高清</option>
+        <option value="SD1">标清</option>
+        <option value="SD2">流畅</option>
+      </select>
+    </div>
+    <div>
+      <label>监控时段（留空=全天）</label>
+      <input id="aWindows" placeholder="20:00-23:00, 12:30-13:30">
+    </div>
+  </div>
+  <div class="row">
+    <div>
+      <label>监控日（不选=每天）</label>
+      <div class="days" id="aDays"></div>
+    </div>
+  </div>
+  <button class="primary" id="btnAdd">添加并开始监控</button>
+  <div id="addNotice" style="display:none;margin-top:12px;background:#FAEEDA;border-left:3px solid #BA7517;border-radius:8px;padding:12px 15px;font-size:13px;line-height:1.7;white-space:pre-wrap"></div>
+</div>
+
+<div class="card" style="background:var(--accent-bg);border-color:#B5D4F4">
+  <h2 style="margin-bottom:8px">可以直接粘贴主播主页链接</h2>
+  <div style="font-size:13px;line-height:1.75">
+    把主播主页的分享链接粘进来就行，工具会反查出 TA 的抖音号，自动定位到直播间。
+    <b>之后每场开播都会自动监控，不需要再改链接。</b>
+    <table style="margin:12px 0 4px">
+      <tr><th style="width:36%">你可以粘贴</th><th style="width:14%">稳定性</th><th>说明</th></tr>
+      <tr>
+        <td>主播主页分享链接<br><span class="mono faint">v.douyin.com/ageIC1Ah0hQ</span></td>
+        <td><span class="tag" style="background:#E1F5EE;color:#0F6E56;border-color:#9FE1CB">推荐</span></td>
+        <td>手机进主播主页 → 分享 → 复制链接。工具自动换算成固定直播间地址。</td>
+      </tr>
+      <tr>
+        <td>直播间地址 / 抖音号<br><span class="mono faint">live.douyin.com/123456</span></td>
+        <td><span class="tag" style="background:#E1F5EE;color:#0F6E56;border-color:#9FE1CB">固定</span></td>
+        <td>网址里那串数字就是主播的<b>抖音号</b>，跟着主播走，填一次长期有效。</td>
+      </tr>
+      <tr>
+        <td>19 位纯数字</td>
+        <td><span class="tag" style="background:#FCEBEB;color:#A32D2D;border-color:#F0C4C4">会变</span></td>
+        <td>直播伴侣里显示的「直播间 ID」，每场开播都换，只能监控当前这一场。</td>
+      </tr>
+      <tr>
+        <td>直播间分享短链<br><span class="mono faint">v.douyin.com/rb8qK62</span></td>
+        <td><span class="tag" style="background:#FCEBEB;color:#A32D2D;border-color:#F0C4C4">会变</span></td>
+        <td>每场开播重新生成。粘贴后会自动解析成固定地址，不用你操心。</td>
+      </tr>
+    </table>
+    <div class="faint" style="margin-top:8px">
+      工具会记住每个直播间绑定的主播身份。万一房间号被平台回收给了别人，
+      会立刻停录并推送告警，不会把别人的直播录进来。
+    </div>
+  </div>
+
+<div class="card">
+  <h2>监控中的直播间<span class="sp"><span class="faint" id="roomsHint"></span></span></h2>
+  <div id="rooms"></div>
+</div>
+
+<div class="card">
+  <h2>录像记录
+    <span class="sp"><button class="sm" id="btnOpenDir">打开录像目录</button></span>
+  </h2>
+  <div id="records"></div>
+</div>
+
+<div class="card">
+  <details>
+    <summary>设置</summary>
+    <div style="padding-top:14px">
+      <div class="row r4">
+        <div><label>轮询间隔（秒）</label><input id="cInterval" type="number" min="5"></div>
+        <div><label>全局清晰度</label>
+          <select id="cQuality">
+            <option value="AUTO">自动（选最高）</option>
+            <option value="FULL_HD1">原画</option>
+            <option value="HD1">高清</option>
+            <option value="SD1">标清</option>
+            <option value="SD2">流畅</option>
+          </select>
+        </div>
+        <div><label>最大并发录制</label><input id="cMax" type="number" min="1"></div>
+        <div><label>分片时长（秒）</label><input id="cSegment" type="number" min="60"></div>
+      </div>
+      <div class="row r4">
+        <div><label>断流判定（秒无数据）</label><input id="cStall" type="number" min="10"></div>
+        <div><label>最大重连次数</label><input id="cRetry" type="number" min="0"></div>
+        <div><label>磁盘余量下限（GB）</label><input id="cFree" type="number" min="0" step="0.5"></div>
+        <div><label>保留中间分片</label>
+          <select id="cKeep"><option value="0">否（推荐）</option><option value="1">是</option></select>
+        </div>
+      </div>
+      <div class="row r2">
+        <div><label>录像保存目录</label><input id="cDir"></div>
+        <div><label>FFmpeg 路径（留空用 PATH 中的）</label><input id="cFfmpeg" placeholder="ffmpeg"></div>
+      </div>
+      <button class="primary" id="btnSaveCfg">保存设置</button>
+    </div>
+  </details>
+</div>
+
+<div class="card">
+  <details>
+    <summary>消息推送</summary>
+    <div style="padding-top:14px">
+      <div class="row r2">
+        <div>
+          <label>推送开关</label>
+          <select id="nEnabled"><option value="1">开启</option><option value="0">关闭</option></select>
+        </div>
+        <div>
+          <label>推送事件</label>
+          <div class="days" id="nEvents"></div>
+        </div>
+      </div>
+      <div id="channels" style="margin:6px 0 12px"></div>
+      <div class="row r2">
+        <div>
+          <label>新增通道</label>
+          <select id="nNewKind"></select>
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <button id="btnAddCh">添加通道</button>
+        </div>
+      </div>
+      <button class="primary" id="btnSaveNotify">保存推送设置</button>
+    </div>
+  </details>
+</div>
+
+<div class="card">
+  <h2>运行日志<span class="sp"><button class="sm" id="btnLogRefresh">刷新</button></span></h2>
+  <div class="logs" id="logs">加载中…</div>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DAYS = [["1","一"],["2","二"],["3","三"],["4","四"],["5","五"],["6","六"],["7","日"]];
+const EVENTS = [["live_start","开播"],["record_start","开始录制"],["record_done","录制完成"],
+                ["record_failed","录制失败"],["reconnect","断流重连"],["disk_low","磁盘告警"],
+                ["identity_changed","房间号换人"]];
+let CH_META = [], LAST = null, CH_STATE = [];
+
+function token(){ return new URLSearchParams(location.search).get('token') || ''; }
+function api(p){ const t=token(); return p + (t ? (p.includes('?')?'&':'?')+'token='+t : ''); }
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'), 2600);
+}
+async function post(path, body){
+  const r = await fetch(api(path), {method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify(body||{})});
+  return r.json();
+}
+function humanDur(sec){
+  sec = Math.round(sec||0);
+  if (sec < 60) return sec + ' 秒';
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60);
+  return h ? h+' 小时 '+m+' 分' : m+' 分';
+}
+function humanSize(n){
+  n = n||0; const u=['B','KB','MB','GB','TB']; let i=0;
+  while (n>=1024 && i<u.length-1){ n/=1024; i++; }
+  return (i===0 ? Math.round(n) : n.toFixed(1)) + ' ' + u[i];
+}
+function ago(ts){
+  if (!ts) return '-';
+  const d = Math.round(Date.now()/1000 - ts);
+  if (d < 60) return d + ' 秒前';
+  if (d < 3600) return Math.round(d/60) + ' 分钟前';
+  return Math.round(d/3600) + ' 小时前';
+}
+function dotClass(r){
+  if (!r.enabled) return 'off';
+  if (r.status === 'recording') return 'rec';
+  if (r.status === 'living') return 'live';
+  if (r.status === 'waiting') return 'wait';
+  if (r.status === 'error') return 'err';
+  return '';
+}
+
+/* ---------------------------------------------------------- 渲染 */
+function render(s){
+  LAST = s;
+  $('dot').className = s.running ? (s.paused ? 'pause' : 'on') : '';
+  $('btnStart').textContent = s.running ? '停止监控' : '启动监控';
+  $('btnStart').className = s.running ? 'danger' : 'primary';
+  $('btnPause').style.display = s.running ? '' : 'none';
+  $('btnPause').textContent = s.paused ? '恢复轮询' : '暂停轮询';
+
+  if (s.version) $('ver').textContent = 'v' + s.version;
+  $('sRooms').textContent = s.rooms.length;
+  $('sActive').innerHTML = s.active + '<small>路</small>';
+  $('sToday').innerHTML = Math.round((s.today_seconds||0)/60) + '<small>分钟</small>';
+  $('sDisk').innerHTML = (s.disk_free_gb||0).toFixed(0) + '<small>GB</small>';
+  $('roomsHint').textContent = s.running
+      ? '引擎运行中 · 启动于 ' + s.started_at + (s.paused ? ' · 已暂停' : '')
+      : '引擎未启动';
+
+  renderRooms(s.rooms);
+  renderRecords(s.records, s.config);
+  renderSettings(s.config, s.quality_options || {});
+  if (CH_META.length === 0 && s.channel_meta){
+    CH_META = s.channel_meta;
+    $('nNewKind').innerHTML = CH_META.map(c=>'<option value="'+c.kind+'">'+esc(c.label)+'</option>').join('');
+    $('nEvents').innerHTML = EVENTS.map(function(e){
+      const on = (s.config.notify.events||[]).includes(e[0]);
+      return '<label><input type="checkbox" data-ev="'+e[0]+'" '+(on?'checked':'')+'> '+e[1]+'</label>';
+    }).join('');
+  }
+  renderChannels(s.config.notify);
+}
+
+function renderRooms(rooms){
+  const box = $('rooms');
+  if (!rooms.length){ box.innerHTML = '<div class="empty">还没有直播间，在上面添加一个吧</div>'; return; }
+  let h = '<table><thead><tr><th>状态</th><th>主播 / 标题</th><th>清晰度</th><th>监控时段</th>'+
+          '<th>已录</th><th style="text-align:right">操作</th></tr></thead><tbody>';
+  rooms.forEach(function(r){
+    const rec = r.recording;
+    const name = r.name || r.web_rid;
+    const title = (r.info && r.info.title) || '-';
+    const author = (r.info && r.info.author) || r.last_author || '';
+    let sched = '全天';
+    const sc = r.schedule || {};
+    if ((sc.days||[]).length || (sc.windows||[]).length){
+      const d = (sc.days||[]).length ? '周' + sc.days.map(x=>DAYS[x-1][1]).join('') : '每天';
+      const w = (sc.windows||[]).map(x=>x[0]+'-'+x[1]).join(' / ') || '全天';
+      sched = d + ' ' + w;
+    }
+    h += '<tr>';
+    h += '<td><span class="dot '+dotClass(r)+'"></span><span style="white-space:nowrap">'+esc(r.status_text)+'</span></td>';
+    h += '<td><div style="font-weight:500">'+esc(name)+'</div><div class="faint">'+esc(title)+'</div>'+
+         '<div class="faint" style="margin-top:2px">房间号 '+esc(r.web_rid)+' '+
+         (r.bound
+            ? '<span class="tag" style="background:#E1F5EE;color:#0F6E56;border-color:#9FE1CB">已绑定'+
+              esc(r.nickname || '主播')+'</span>'
+            : '<span class="tag">未绑定</span>')+
+         '</div>'+
+         (r.last_error ? '<div class="faint" style="color:#A32D2D;margin-top:3px">'+esc(r.last_error)+'</div>' : '') + '</td>';
+    h += '<td>'+(r.quality ? '<span class="tag blue">'+esc((LAST.quality_options||{})[r.quality]||r.quality)+'</span>' :
+         '<span class="muted">跟随全局</span>')+'</td>';
+    h += '<td class="faint">'+esc(sched)+'</td>';
+    h += '<td class="faint">'+(r.total_seconds ? humanDur(r.total_seconds) : '-')+'</td>';
+    h += '<td style="text-align:right;white-space:nowrap">';
+    if (rec){
+      h += '<div class="faint" style="margin-bottom:4px">'+humanDur(rec.elapsed)+' · '+humanSize(rec.size)+
+           (rec.parts>1 ? ' · '+rec.parts+' 片' : '')+(rec.retries?' · 重连'+rec.retries:'')+'</div>';
+      h += '<button class="sm danger" data-act="stop" data-id="'+r.id+'">停止录制</button>';
+    } else {
+      h += '<button class="sm" data-act="check" data-id="'+r.id+'">探测</button> ';
+      h += '<button class="sm" data-act="start" data-id="'+r.id+'">立即录制</button> ';
+      h += '<button class="sm" data-act="relink" data-id="'+r.id+'">换链接</button> ';
+      h += '<button class="sm" data-act="toggle" data-id="'+r.id+'">'+(r.enabled?'停用':'启用')+'</button> ';
+      h += '<button class="sm danger" data-act="del" data-id="'+r.id+'">移除</button>';
+    }
+    h += '</td></tr>';
+  });
+  box.innerHTML = h + '</tbody></table>';
+}
+
+function renderRecords(records, cfg){
+  const box = $('records');
+  if (!records || !records.length){ box.innerHTML = '<div class="empty">还没有录像记录</div>'; return; }
+  let h = '<table><thead><tr><th>时间</th><th>主播 / 标题</th><th>时长</th><th>大小</th>'+
+          '<th>文件</th><th style="text-align:right">操作</th></tr></thead><tbody>';
+  records.forEach(function(r){
+    h += '<tr>';
+    h += '<td class="faint" style="white-space:nowrap">'+esc(r.started_at)+'<br>'+
+         (r.status==='done' ? '<span class="tag">完成</span>' : '<span class="tag" style="color:#A32D2D;border-color:#F0C4C4">失败</span>')+'</td>';
+    h += '<td><div style="font-weight:500">'+esc(r.author)+'</div><div class="faint">'+esc(r.title)+'</div></td>';
+    h += '<td>'+humanDur(r.duration)+'</td><td>'+humanSize(r.size)+'</td>';
+    h += '<td class="faint mono" style="max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(r.path)+'">'+
+         esc(r.path ? r.path.split(/[\\/]/).pop() : (r.error||'-'))+'</td>';
+    h += '<td style="text-align:right">'+(r.path ? '<button class="sm" data-open="'+esc(r.path)+'">定位文件</button>' : '')+'</td>';
+    h += '</tr>';
+  });
+  box.innerHTML = h + '</tbody></table>';
+}
+
+function renderSettings(cfg){
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  $('cInterval').value = cfg.interval; $('cQuality').value = cfg.quality;
+  $('cMax').value = cfg.max_concurrent; $('cSegment').value = cfg.segment_seconds;
+  $('cStall').value = cfg.stall_timeout; $('cRetry').value = cfg.max_retries;
+  $('cFree').value = cfg.min_free_gb; $('cKeep').value = cfg.keep_parts ? '1' : '0';
+  $('cDir').value = cfg.record_dir || '';
+  $('nEnabled').value = cfg.notify.enabled ? '1' : '0';
+}
+
+function renderChannels(notify){
+  const box = $('channels');
+  const chs = (notify && notify.channels) || [];
+  if (!chs.length){ box.innerHTML = '<div class="faint" style="padding:6px 0">还没有推送通道</div>'; return; }
+  let h = '';
+  chs.forEach(function(ch, i){
+    const meta = CH_META.find(m=>m.kind===ch.kind) || {label:ch.kind, fields:Object.keys(ch).filter(k=>!['kind','enabled','name'].includes(k))};
+    h += '<div class="ch"><div class="hd"><b>'+esc(meta.label)+'</b>'+
+         '<span style="margin-left:auto"></span>'+
+         '<button class="sm" data-chtest="'+i+'">测试</button>'+
+         '<button class="sm danger" data-chdel="'+i+'">删除</button></div>';
+    h += '<div class="row r2">';
+    (meta.fields||[]).forEach(function(f){
+      const val = ch[f] || '';
+      h += '<div><label>'+esc(f)+'</label><input data-chi="'+i+'" data-chf="'+f+'" value="'+esc(val)+'"></div>';
+    });
+    h += '</div>';
+    if (meta.hint) h += '<div class="faint">'+esc(meta.hint)+'</div>';
+    h += '</div>';
+  });
+  box.innerHTML = h;
+}
+
+function collectChannels(){
+  const chs = JSON.parse(JSON.stringify((LAST.config.notify.channels)||[]));
+  document.querySelectorAll('#channels input[data-chi]').forEach(function(inp){
+    const i = parseInt(inp.getAttribute('data-chi'),10);
+    if (chs[i]) chs[i][inp.getAttribute('data-chf')] = inp.value.trim();
+  });
+  return chs;
+}
+
+/* ---------------------------------------------------------- 交互 */
+document.addEventListener('click', async function(ev){
+  const t = ev.target.closest('button');
+  if (!t) return;
+  const act = t.getAttribute('data-act');
+  const id = t.getAttribute('data-id');
+  try {
+    if (act === 'check'){ toast((await post('/api/rooms/check',{id})).msg); }
+    else if (act === 'start'){ toast((await post('/api/rooms/record',{id, action:'start'})).msg); }
+    else if (act === 'stop'){ toast((await post('/api/rooms/record',{id, action:'stop'})).msg); }
+    else if (act === 'toggle'){
+      const room = LAST.rooms.find(r=>r.id===id);
+      const r = await post('/api/rooms/update', {id, enabled: !room.enabled});
+      toast(r.msg);
+    }
+    else if (act === 'del'){
+      if (confirm('确定要移除这个直播间吗？正在进行的录制会先保存。')){
+        toast((await post('/api/rooms/delete',{id})).msg);
+      }
+    }
+    const openPath = t.getAttribute('data-open');
+    if (openPath){ toast((await post('/api/open',{path:openPath})).msg); }
+    const cht = t.getAttribute('data-chtest');
+    if (cht !== null && cht !== undefined){
+      const chs = collectChannels(); const meta = CH_META;
+      const r = await post('/api/notify/test', {channel: chs[parseInt(cht,10)]});
+      toast(r.ok ? '发送成功，请查看手机/群消息' : ('失败：' + r.msg));
+    }
+    const chd = t.getAttribute('data-chdel');
+    if (chd !== null && chd !== undefined){
+      const chs = collectChannels(); chs.splice(parseInt(chd,10),1);
+      LAST.config.notify.channels = chs;
+      await post('/api/config', {notify: LAST.config.notify});
+      toast('已删除通道');
+    }
+    setTimeout(refresh, 400);
+  } catch(e){ toast('操作失败：' + e.message); }
+});
+
+$('btnAdd').onclick = async function(){
+  const days = Array.from(document.querySelectorAll('#aDays input:checked')).map(i=>parseInt(i.value,10));
+  const r = await post('/api/rooms', {
+    input: $('aInput').value, name: $('aName').value, quality: $('aQuality').value,
+    windows: $('aWindows').value, days: days
+  });
+  const box = $('addNotice');
+  const warn = r.extra && r.extra.warning;
+  if (!r.ok){
+    box.style.display = 'block';
+    box.style.background = '#FCEBEB';
+    box.style.borderLeftColor = '#A32D2D';
+    box.textContent = r.msg;
+  } else {
+    toast(r.msg);
+    if (warn){
+      box.style.display = 'block';
+      box.style.background = '#FAEEDA';
+      box.style.borderLeftColor = '#BA7517';
+      box.textContent = warn;
+    } else {
+      box.style.display = 'none';
+    }
+    $('aInput').value=''; $('aName').value=''; $('aWindows').value='';
+    document.querySelectorAll('#aDays input').forEach(i=>i.checked=false);
+  }
+  refresh();
+};
+$('btnStart').onclick = async function(){
+  const r = await post('/api/monitor', {action: LAST.running ? 'stop' : 'start'});
+  toast(r.msg); refresh();
+};
+$('btnPause').onclick = async function(){
+  const r = await post('/api/monitor', {action: LAST.paused ? 'resume' : 'pause'});
+  toast(r.msg); refresh();
+};
+$('btnCheckAll').onclick = async function(){ toast((await post('/api/monitor',{action:'checkall'})).msg); };
+$('btnRefresh').onclick = function(){ refresh(); };
+$('btnOpenDir').onclick = async function(){
+  const r = await post('/api/open', {path: (LAST.config.record_dir||'') + '/.'});
+  if (!r.ok){ toast('录像目录还不存在，先录一段吧'); } else { toast(r.msg); }
+};
+$('btnSaveCfg').onclick = async function(){
+  const r = await post('/api/config', {
+    interval: $('cInterval').value, quality: $('cQuality').value,
+    max_concurrent: $('cMax').value, segment_seconds: $('cSegment').value,
+    stall_timeout: $('cStall').value, max_retries: $('cRetry').value,
+    min_free_gb: $('cFree').value, keep_parts: $('cKeep').value === '1',
+    record_dir: $('cDir').value, ffmpeg: $('cFfmpeg').value
+  });
+  toast(r.msg); refresh();
+};
+$('btnSaveNotify').onclick = async function(){
+  const events = Array.from(document.querySelectorAll('#nEvents input:checked')).map(i=>i.getAttribute('data-ev'));
+  const r = await post('/api/config', {notify: {
+    enabled: $('nEnabled').value === '1', events: events, channels: collectChannels()
+  }});
+  toast(r.msg); refresh();
+};
+$('btnAddCh').onclick = async function(){
+  const kind = $('nNewKind').value;
+  const chs = collectChannels();
+  const meta = CH_META.find(m=>m.kind===kind);
+  const ch = {kind: kind, enabled: true};
+  (meta.fields||[]).forEach(f=>{ ch[f] = ''; });
+  chs.push(ch);
+  LAST.config.notify.channels = chs;
+  await post('/api/config', {notify: LAST.config.notify});
+  toast('已添加，请填写参数后测试');
+  refresh();
+};
+$('btnLogRefresh').onclick = function(){ loadLogs(); };
+$('btnQuit').onclick = async function(){
+  if (!confirm('确定要退出直播哨兵吗？\n正在进行的录制会先停止并保存。')) return;
+  try { await post('/api/quit', {}); } catch(e){}
+  clearInterval(window._t1); clearInterval(window._t2);
+  document.body.innerHTML =
+    '<div style="display:flex;align-items:center;justify-content:center;height:100vh;'+
+    'font-family:inherit;color:#5B6570;font-size:15px;flex-direction:column;gap:10px">'+
+    '<div style="font-size:17px;color:#1F2328;font-weight:500">直播哨兵已退出</div>'+
+    '<div>正在进行的录制已保存，可以关闭此页面了。</div></div>';
+};
+
+/* ---------------------------------------------------------- 加载 */
+async function refresh(){
+  try {
+    const s = await (await fetch(api('/api/state'))).json();
+    render(s);
+  } catch(e){ /* 引擎未启动时静默 */ }
+}
+async function loadLogs(){
+  try {
+    const r = await (await fetch(api('/api/logs?n=200'))).json();
+    const box = $('logs');
+    box.innerHTML = (r.logs||[]).map(function(l){
+      const cls = l.includes(' ERROR ') ? 'e' : (l.includes(' WARN ') ? 'w' : (l.includes(' DEBUG ') ? 'd' : ''));
+      return '<div class="'+cls+'">'+esc(l)+'</div>';
+    }).join('') || '暂无日志';
+    box.scrollTop = box.scrollHeight;
+  } catch(e){}
+}
+
+(function init(){
+  $('aDays').innerHTML = DAYS.map(d=>'<label><input type="checkbox" value="'+d[0]+'">周'+d[1]+'</label>').join('');
+  $('addHint').textContent = '主页分享链接、直播间地址、抖音号、短链都行';
+  refresh(); loadLogs();
+  window._t1 = setInterval(refresh, 3000);
+  window._t2 = setInterval(loadLogs, 5000);
+})();
+</script>
+<script>
+(function(){
+  var $b = function(id){ return document.getElementById(id); };
+  async function lsRefresh(){
+    try{
+      var r = await fetch(api('/api/login/status')).then(function(x){return x.json();});
+      var ok = !!(r && r.logged_in);
+      $b('lsText').textContent = ok ? '已同步 ✓' : '未登录';
+      $b('lsDot').style.background = ok ? '#1d9e75' : '#e0a800';
+      $b('lsLogin').style.background = ok ? 'rgba(29,158,117,.08)' : 'rgba(255,193,7,.10)';
+      $b('lsLogin').style.borderColor = ok ? 'rgba(29,158,117,.4)' : 'rgba(255,193,7,.45)';
+    }catch(e){ $b('lsText').textContent = '读取失败'; }
+  }
+  $b('lsOpen').onclick = async function(){
+    var r = await post('/api/login/open', {});
+    toast(r.msg);
+  };
+  $b('lsCapture').onclick = async function(){
+    var b = $b('lsCapture'); b.disabled = true; var old = b.textContent; b.textContent = '等待登录…';
+    toast('已弹出浏览器，请在里面扫码登录抖音…');
+    try{
+      var r = await post('/api/login/capture', {});
+      toast(r.msg);
+    }catch(e){ toast('登录失败：'+e); }
+    b.disabled = false; b.textContent = old;
+    lsRefresh();
+  };
+  $b('lsSync').onclick = async function(){
+    var b = $b('lsSync'); b.disabled = true; var old = b.textContent; b.textContent = '读取中…';
+    try{
+      var r = await post('/api/login/sync', {});
+      toast(r.msg);
+    }catch(e){ toast('同步失败：'+e); }
+    b.disabled = false; b.textContent = old;
+    lsRefresh();
+  };
+  lsRefresh();
+  setInterval(lsRefresh, 15000);
+})();
+</script>
+</body>
+</html>

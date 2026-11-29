@@ -1,0 +1,10 @@
+# LiveSentinel 零第三方依赖，仅需 Python 3.9+ 标准库和系统里的 FFmpeg。
+# 以下均为可选依赖：
+#
+# cryptography —— bypass.py 读取本机浏览器 cookie（DPAPI + AES-GCM）时使用。
+#                 未安装时该功能静默降级，不影响监控与录制。
+# pyinstaller  —— 打包 exe 时使用（不装也能正常跑源码）。
+#
+# 可选安装：
+# cryptography
+# pyinstaller

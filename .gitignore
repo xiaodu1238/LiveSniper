@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+buildvenv/
+
+# 构建产物
+build*/
+dist*/
+release*/
+release_*/
+*.spec.bak
+_mergetmp/
+
+# 运行时数据（含个人配置、日志、登录态，绝不能进仓库）
+data/
+recordings/
+*.log
+*.ts
+*.mp4
+ffmpeg_debug*
+
+# 凭据 / cookie
+*cookies*
+cookie*.json
+
+# FFmpeg 本体
+ffmpeg.exe
+ffprobe.exe
+
+# 系统杂项
+Thumbs.db
+.DS_Store
